@@ -249,7 +249,7 @@ def load_sheet(name,live):
         frame=pd.DataFrame(records)
         # Planilhas: conversão de números em formatos pt-BR e internacionais
         for col in frame.columns:
-            if col in {'orcamento','venda','codigo_venda','linha_excel','ordem','pedidos','dias_prazo','qtd_itens','qtd_selecionados','qtd_alternativas','m2_previsto','m2_realizado','m2_pendente','estoque_material_m2','demanda_pendente_m2','necessidade_teorica_m2','saldo_material_m2','valor_venda','valor_orcado_oficial','valor_final_controle','valor_vendido','valor_recebido','saldo_receber','m2_sem_quebra','m2_com_quebra','valor_item'} or (col in [k for _,k in FIELDS]):
+            if col in {'orcamento','venda','codigo_venda','linha_excel','ordem','pedidos','dias_prazo','qtd_itens','qtd_selecionados','qtd_alternativas','m2_previsto','m2_realizado','m2_pendente','estoque_material_m2','demanda_pendente_m2','necessidade_teorica_m2','saldo_material_m2','valor_venda','valor_orcado_oficial','valor_final_controle','valor_vendido','valor_recebido','saldo_receber','m2_sem_quebra','m2_com_quebra','valor_item','dividendos'} or (col in [k for _,k in FIELDS]):
                 def parse(v):
                     s=str(v).strip().replace('R$','').replace(' ','')
                     if not s:return None
