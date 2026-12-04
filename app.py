@@ -180,6 +180,10 @@ def pct(x):return num(x,1)+'%'
 def val(df,k):return pd.to_numeric(df[k],errors='coerce').fillna(0) if k in df else pd.Series(0.0,index=df.index)
 def _converter_moeda_ptbr(texto):
     """Aceita 360000, 360.000,00, 360000,00 e valores negativos."""
+    if isinstance(texto, __import__('numbers').Real):
+        v=float(texto)
+        if not __import__('math').isfinite(v):raise ValueError('Número inválido')
+        return v
     t=str(texto).replace('R$','').replace('\u00a0','').replace(' ','').strip()
     if not t:raise ValueError('Campo vazio')
     if ',' in t:
@@ -241,7 +245,7 @@ def load_sheet(name,live):
             if not creds.valid and creds.expired and creds.refresh_token:creds.refresh(Request())
             if not creds.valid:raise RuntimeError('Autenticação Google expirada; execute a publicação normal para renovar o acesso.')
         ws=gspread.authorize(creds).open_by_key(str(CFG['google_sheets_id'])).worksheet(name)
-        records=ws.get_all_records(default_blank='',numericise_ignore=['all'],value_render_option='UNFORMATTED_VALUE' if name in {'BI_Planejamento','BI_Parametros_Planejamento','BI_Tickets_Anuais'} else 'FORMATTED_VALUE')
+        records=ws.get_all_records(default_blank='',numericise_ignore=['all'],value_render_option='UNFORMATTED_VALUE' if name in {'BI_Caixa','BI_Planejamento','BI_Parametros_Planejamento','BI_Tickets_Anuais'} else 'FORMATTED_VALUE')
         frame=pd.DataFrame(records)
         # Planilhas: conversão de números em formatos pt-BR e internacionais
         for col in frame.columns:
@@ -403,7 +407,7 @@ elif nav=='Financeiro':
     st.subheader('Capital de giro')
     cards([(k,compact(lookup(k))) for k in ['Sem investimentos e sem adiantamentos','Sem investimentos','Com investimentos']])
     st.subheader('Disponibilidade e saldos')
-    acc=c[c.tipo.astype(str).str.casefold()=='conta'].copy();acc=acc[acc.indicador.notna() & acc.indicador.astype(str).str.strip().ne('')];acc=acc[acc.valor.notna()];acc=acc[~acc.indicador.astype(str).str.strip().str.casefold().isin(['nan','none','—','-'])];acc['valor']=acc.valor.map(money)
+    acc=c[c.tipo.astype(str).str.casefold()=='conta'].copy();acc=acc[acc.indicador.notna() & acc.indicador.astype(str).str.strip().ne('')];acc=acc[acc.valor.notna()];acc=acc[~acc.indicador.astype(str).str.strip().str.casefold().isin(['nan','none','—','-'])];acc['valor']=acc.apply(lambda linha: money(valor_caixa(linha['valor'], linha['indicador'])), axis=1)
     show(acc,['indicador','valor'],{'indicador':'Fonte','valor':'Valor'},height=min(390,38+len(acc)*36))
 
 elif nav=='Comercial':
